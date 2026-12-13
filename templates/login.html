@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | FARM CART 🌾</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px 60px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 400px;
+            animation: fadeIn 1s ease-out forwards;
+            opacity: 0;
+        }
+
+        h2 {
+            margin-bottom: 24px;
+            font-size: 30px;
+            background: linear-gradient(to right, #a8e063, #56ab2f);
+  background-clip: text;               /* Standard property */
+  -webkit-background-clip: text;       /* Vendor prefix for WebKit browsers */
+  -webkit-text-fill-color: transparent;
+  display: inline-block;  
+            text-shadow: 1px 1px rgba(0,0,0,0.2);
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 2px solid #56ab2f;
+            width: 0;
+            animation: typewriter 2s steps(30) 1s forwards, blink 0.7s step-end infinite;
+        }
+
+        @keyframes typewriter {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #218838;
+            box-shadow: 0 0 10px #28a745, 0 0 20px #28a745;
+        }
+
+        a {
+            display: block;
+            margin-top: 16px;
+            color: #28a745;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .flash-messages {
+            margin-bottom: 12px;
+            color: #d32f2f;
+            font-weight: 500;
+        }
+
+        .flash-messages p {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        @media (max-width: 500px) {
+            .login-container { width: 90%; padding: 30px 20px; }
+            h2 { font-size: 24px; }
+            input, button { font-size: 18px; padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>🌾 Login to FARM CART</h2>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="flash-messages">
+              {% for message in messages %}
+                <p>{{ message }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <input name="username" placeholder="Username" required aria-label="Username">
+            <input name="password" type="password" placeholder="Password" required aria-label="Password">
+            <button type="submit">Login</button>
+        </form>
+        <a href="{{ url_for('signup') }}">Don't have an account? Sign Up</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Farmer Dashboard | FARM CART 🌾</title>
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        background: #f0f4f8;
+    }
+
+    .container {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 25px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        position: relative;
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+        background: linear-gradient(to right, #a8e063, #56ab2f);
+  background-clip: text;               /* Standard property */
+  -webkit-background-clip: text;       /* Vendor prefix for WebKit browsers */
+  -webkit-text-fill-color: transparent;
+  display: inline-block;  
+        font-size: 2.5em;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    .logout {
+        position: absolute;
+        top: 25px;
+        right: 25px;
+        background-color: #d32f2f;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+    }
+
+    .logout:hover { background-color: #b71c1c; }
+
+    .flash-messages {
+        margin-bottom: 12px;
+        color: #d32f2f;
+        font-weight: 500;
+        text-align: center;
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    .tab-buttons {
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .tab-btn {
+        padding: 12px 25px;
+        margin: 5px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background-color: #28a745;
+        color: white;
+        font-size: 16px;
+        transition: background-color 0.3s ease;
+    }
+
+    .tab-btn.active {
+        background-color: #218838;
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+        animation: fadeTab 0.4s ease-out;
+    }
+
+    @keyframes fadeTab {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    form input, form select, form button {
+        width: 100%;
+        padding: 12px;
+        margin: 8px 0;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
+
+    form button {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    form button:hover {
+        background-color: #218838;
+        box-shadow: 0 0 10px #28a745, 0 0 20px #28a745;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 12px;
+        text-align: center;
+    }
+
+    th {
+        background-color: #56ab2f;
+        color: white;
+    }
+
+    @media (max-width: 600px) {
+        h1 { font-size: 2em; }
+        .tab-btn { padding: 10px 15px; font-size: 14px; }
+        .logout { padding: 8px 15px; font-size: 12px; }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Welcome, {{ username }} (Farmer)</h1>
+    <button class="logout" onclick="window.location.href='/logout'">Logout</button>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for message in messages %}
+            <p>{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="tab-buttons">
+        <button class="tab-btn active" onclick="showTab(event, 'add')">Add Product</button>
+        <button class="tab-btn" onclick="showTab(event, 'view')">View Products</button>
+    </div>
+
+    <!-- Add Product Tab -->
+    <div id="add" class="tab-content active">
+        <form method="POST" action="/add_product">
+            <input name="product_name" placeholder="Product Name" required>
+            <input name="price" type="number" step="0.01" placeholder="Price" required>
+            <input name="quantity" type="number" placeholder="Quantity" required>
+            <input name="category" placeholder="Category" required>
+            <textarea name="description" placeholder="Product Description(optional)" rows="3"></textarea>
+            
+            <button type="submit">Add / Update Product</button>
+        </form>
+    </div>
+
+    <!-- View Products Tab -->
+    <div id="view" class="tab-content">
+    <table>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Category</th>
+            <th>Farmer</th> <!-- New column -->
+        </tr>
+        {% for product in products %}
+        <tr>
+            <td>{{ product.name }}</td>
+            <td>₹{{ "%.2f"|format(product.price) }}</td>
+            <td>{{ product.quantity }}</td>
+            <td>{{ product.category }}</td>
+            <td>
+              {% if product.farmer %}
+                {{ product.farmer.username }}
+              {% else %}
+                Unknown
+              {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+</div>
+
+<script>
+    function showTab(event, tabId) {
+        const tabs = document.querySelectorAll('.tab-content');
+        const buttons = document.querySelectorAll('.tab-btn');
+        tabs.forEach(tab => tab.classList.remove('active'));
+        buttons.forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+</script>
+</body>
+</html>
